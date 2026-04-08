@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛍️ ANDERSON STORE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 28px;
+        }
+
+        .cart-icon {
+            cursor: pointer;
+            font-size: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            transition: transform 0.3s;
+        }
+
+        .cart-icon:hover {
+            transform: scale(1.05);
+        }
+
+        .categories {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .category-btn {
+            padding: 12px 30px;
+            border: none;
+            background: white;
+            cursor: pointer;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 20px;
+            padding: 50px;
+            grid-column: 1 / -1;
+        }
+
+        .producto-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .producto-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .producto-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .producto-info {
+            padding: 20px;
+        }
+
+        .producto-info h3 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .producto-info .descripcion {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .producto-info .precio {
+            font-size: 28px;
+            color: #667eea;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .producto-info .stock {
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .producto-info button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .producto-info button:hover {
+            opacity: 0.9;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 20px;
+            animation: slideIn 0.3s;
+        }
+
+        .close {
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-total {
+            margin-top: 20px;
+            text-align: right;
+            font-size: 22px;
+            padding-top: 15px;
+            border-top: 2px solid #667eea;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        #checkoutForm input,
+        #checkoutForm textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        #checkoutForm input:focus,
+        #checkoutForm textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #checkoutForm button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .productos-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+            }
+            .category-btn {
+                padding: 8px 20px;
+                font-size: 14px;
+            }
+            header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🛍️ ANDERSON STORE</h1>
+            <div class="cart-icon" onclick="toggleCart()">
+                🛒 <span id="cartCount">0</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="categories">
+            <button class="category-btn active" data-category="todos">✨ Todos los productos</button>
+            <button class="category-btn" data-category="Ropa">👕 Ropa</button>
+            <button class="category-btn" data-category="Calzado">👟 Calzado</button>
+            <button class="category-btn" data-category="Accesorios">💍 Accesorios</button>
+        </div>
+
+        <div id="productos" class="productos-grid">
+            <div class="loading">Cargando productos...</div>
+        </div>
+    </main>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="toggleCart()">&times;</span>
+            <h2>🛒 Tu Carrito de Compras</h2>
+            <div id="cartItems"></div>
+            <div class="cart-total">
+                <strong>Total: $<span id="cartTotal">0</span></strong>
+            </div>
+            <button class="checkout-btn" onclick="showCheckout()">✅ Proceder al Pago</button>
+        </div>
+    </div>
+
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCheckout()">&times;</span>
+            <h2>📦 Información de Envío</h2>
+            <form id="checkoutForm">
+                <input type="text" id="nombre" placeholder="Nombre completo" required>
+                <input type="email" id="email" placeholder="Correo electrónico" required>
+                <textarea id="direccion" placeholder="Dirección de envío" rows="3" required></textarea>
+                <button type="submit">✅ Confirmar Pedido</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.origin;
+        let productos = [];
+        let carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+
+        async function cargarProductos() {
+            try {
+                const response = await fetch(`${API_URL}/api/products`);
+                productos = await response.json();
+                
+                if (productos.length === 0) {
+                    await cargarProductosEjemplo();
+                    const response2 = await fetch(`${API_URL}/api/products`);
+                    productos = await response2.json();
+                }
+                
+                mostrarProductos();
+                actualizarContadorCarrito();
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('productos').innerHTML = '<div class="loading">❌ Error al cargar productos</div>';
+            }
+        }
+
+        async function cargarProductosEjemplo() {
+            const productosEjemplo = [
+                { name: "Camiseta Premium", description: "Camiseta de algodón 100% orgánico", price: 29.99, stock: 50, image_url: "/imagenes/camiseta.jpg", categoria: "Ropa" },
+                { name: "Camiseta Deportiva", description: "Camiseta transpirable para deporte", price: 34.99, stock: 40, image_url: "/imagenes/camiseta2.jpg", categoria: "Ropa" },
+                { name: "Pantalón Jeans", description: "Jeans de alta calidad", price: 59.99, stock: 30, image_url: "/imagenes/pantalon.jpg", categoria: "Ropa" },
+                { name: "Pantalón Casual", description: "Pantalón casual de tela suave", price: 49.99, stock: 35, image_url: "/imagenes/pantalon2.jpg", categoria: "Ropa" },
+                { name: "Zapatos Deportivos", description: "Zapatos para running", price: 89.99, stock: 20, image_url: "/imagenes/zapatos.jpg", categoria: "Calzado" },
+                { name: "Zapatos Casuales", description: "Zapatos de cuero ecológico", price: 69.99, stock: 25, image_url: "/imagenes/zapatos2.jpg", categoria: "Calzado" },
+                { name: "Gorra Deportiva", description: "Gorra con protección UV", price: 19.99, stock: 100, image_url: "/imagenes/gorra.jpg", categoria: "Accesorios" },
+                { name: "Gorra Clásica", description: "Gorra estilo clásico", price: 15.99, stock: 80, image_url: "/imagenes/gorra2.jpg", categoria: "Accesorios" },
+                { name: "Mochila Impermeable", description: "Mochila resistente al agua", price: 49.99, stock: 25, image_url: "/imagenes/mochila.jpg", categoria: "Accesorios" },
+                { name: "Mochila Ejecutiva", description: "Mochila para laptop", price: 59.99, stock: 20, image_url: "/imagenes/mochila2.jpg", categoria: "Accesorios" },
+                { name: "Reloj Inteligente", description: "Smartwatch con monitoreo", price: 129.99, stock: 15, image_url: "/imagenes/reloj.jpg", categoria: "Accesorios" },
+                { name: "Reloj Clásico", description: "Reloj analógico clásico", price: 79.99, stock: 20, image_url: "/imagenes/reloj2.jpg", categoria: "Accesorios" }
+            ];
+
+            for (const p of productosEjemplo) {
+                const formData = new FormData();
+                formData.append('name', p.name);
+                formData.append('description', p.description);
+                formData.append('price', p.price);
+                formData.append('stock', p.stock);
+                formData.append('image_url', p.image_url);
+                
+                await fetch(`${API_URL}/api/products`, { method: 'POST', body: formData });
+            }
+        }
+
+        function mostrarProductos(categoria = 'todos') {
+            const productosDiv = document.getElementById('productos');
+            const filtered = categoria === 'todos' 
+                ? productos 
+                : productos.filter(p => p.categoria === categoria);
+            
+            if (filtered.length === 0) {
+                productosDiv.innerHTML = '<div class="loading">📦 No hay productos en esta categoría</div>';
+                return;
+            }
+            
+            productosDiv.innerHTML = filtered.map(producto => `
+                <div class="producto-card">
+                    <img src="${producto.image_url || 'https://via.placeholder.com/400x300?text=Producto'}" 
+                         alt="${producto.name}"
+                         onerror="this.src='https://via.placeholder.com/400x300?text=Producto'">
+                    <div class="producto-info">
+                        <h3>${producto.name}</h3>
+                        <p class="descripcion">${producto.description || 'Sin descripción'}</p>
+                        <div class="precio">$${producto.price.toFixed(2)}</div>
+                        <div class="stock">📦 Stock: ${producto.stock} unidades</div>
+                        <button onclick="agregarAlCarrito(${producto.id})" ${producto.stock === 0 ? 'disabled style="opacity:0.5"' : ''}>
+                            🛒 ${producto.stock === 0 ? 'Agotado' : 'Agregar al Carrito'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function agregarAlCarrito(productoId) {
+            const producto = productos.find(p => p.id === productoId);
+            if (!producto || producto.stock === 0) return;
+            
+            const item = carrito.find(i => i.id === productoId);
+            if (item) {
+                item.cantidad++;
+            } else {
+                carrito.push({ ...producto, cantidad: 1 });
+            }
+            
+            localStorage.setItem('carrito', JSON.stringify(carrito));
+            actualizarContadorCarrito();
+            alert(`✅ ${producto.name} agregado al carrito`);
+        }
+
+        function actualizarContadorCarrito() {
+            const total = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+            document.getElementById('cartCount').textContent = total;
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cartModal');
+            if (modal.style.display === 'block') {
+                modal.style.display = 'none';
+            } else {
+                mostrarCarrito();
+                modal.style.display = 'block';
+            }
+        }
+
+        function mostrarCarrito() {
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+            
+            if (carrito.length === 0) {
+                cartItems.innerHTML = '<p style="text-align:center; padding:20px;">🛒 Tu carrito está vacío</p>';
+                cartTotal.textContent = '0';
+                return;
+            }
+            
+            cartItems.innerHTML = carrito.map(item => `
+                <div class="cart-item">
+                    <span>${item.name} x ${item.cantidad}</span>
+                    <span>$${(item.price * item.cantidad).toFixed(2)}</span>
+                </div>
+            `).join('');
+            
+            const total = carrito.reduce((sum, item) => sum + (item.price * item.cantidad), 0);
+            cartTotal.textContent = total.toFixed(2);
+        }
+
+        function showCheckout() {
+            if (carrito.length === 0) {
+                alert('Agrega productos al carrito primero');
+                return;
+            }
+            document.getElementById('cartModal').style.display = 'none';
+            document.getElementById('checkoutModal').style.display = 'block';
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').style.display = 'none';
+        }
+
+        document.getElementById('checkoutForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const pedido = {
+                cliente_nombre: document.getElementById('nombre').value,
+                cliente_email: document.getElementById('email').value,
+                cliente_direccion: document.getElementById('direccion').value,
+                items: carrito.map(item => ({
+                    producto_id: item.id,
+                    cantidad: item.cantidad
+                }))
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/api/pedidos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(pedido)
+                });
+                
+                if (response.ok) {
+                    alert('🎉 ¡Pedido realizado con éxito!');
+                    carrito = [];
+                    localStorage.setItem('carrito', JSON.stringify(carrito));
+                    actualizarContadorCarrito();
+                    closeCheckout();
+                    cargarProductos();
+                } else {
+                    alert('❌ Error al procesar el pedido');
+                }
+            } catch (error) {
+                alert('Error de conexión');
+            }
+        });
+
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                mostrarProductos(btn.dataset.category);
+            });
+        });
+
+        actualizarContadorCarrito();
+        cargarProductos();
+    </script>
+</body>
+</html>
